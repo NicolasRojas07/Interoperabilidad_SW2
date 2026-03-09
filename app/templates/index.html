@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayAdapter — Patrón Adaptador</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ v }}" />
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- ══ Wrapper principal ══ -->
+<div class="main-wrapper">
+
+    <!-- Topbar -->
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">Dashboard de Pagos</h1>
+            <p class="page-sub">Ingeniería de Software II — Patrón Adaptador</p>
+        </div>
+        <div class="provider-pill" id="provider-pill">
+            <span class="pill-dot"></span>
+            <span id="pill-text">Cargando...</span>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <!-- ── Fila 1: Stats ── -->
+        <div class="stats-row" id="sec-dashboard">
+            <div class="stat-card">
+                <div class="stat-icon i-blue">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div><p class="stat-lbl">Total Órdenes</p><p class="stat-val" id="stat-total">0</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon i-green">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div><p class="stat-lbl">Aprobadas</p><p class="stat-val" id="stat-aprobadas">0</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon i-red">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </div>
+                <div><p class="stat-lbl">Rechazadas</p><p class="stat-val" id="stat-rechazadas">0</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon i-purple">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                </div>
+                <div><p class="stat-lbl">Proveedor</p><p class="stat-val" id="stat-proveedor">—</p></div>
+            </div>
+        </div>
+
+        <!-- ── Fila 2: Selector de Proveedor (ancho completo) ── -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="dot dot-indigo"></span>
+                    <h2 class="panel-title">Proveedor de Pagos Activo</h2>
+                </div>
+                <span class="badge-tag">Runtime Switch</span>
+            </div>
+            <p class="panel-desc">
+                Cambia el adaptador en tiempo de ejecución. El <code>SistemaOrdenes</code>
+                nunca conoce los detalles del proveedor — solo la interfaz <code>ServicioPago</code>.
+            </p>
+            <div class="proveedor-grid" id="proveedor-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+            <div id="proveedor-mensaje" class="toast oculto"></div>
+        </div>
+
+        <!-- ── Fila 3: Formulario + Historial ── -->
+        <div class="row-split">
+
+            <!-- Formulario nueva orden -->
+            <div class="panel" id="sec-orden">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="dot dot-emerald"></span>
+                        <h2 class="panel-title">Nueva Orden de Pago</h2>
+                    </div>
+                </div>
+                <form id="orden-form" novalidate autocomplete="off">
+                    <div class="field">
+                        <label class="field-lbl" for="clienteId">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            ID del Cliente
+                        </label>
+                        <input class="field-input" id="clienteId" type="text" placeholder="CLI-001" />
+                    </div>
+                    <div class="field">
+                        <label class="field-lbl" for="monto">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Monto (USD)
+                        </label>
+                        <div class="prefix-wrap">
+                            <span class="prefix">$</span>
+                            <input class="field-input with-prefix" id="monto" type="number" placeholder="0.00" min="0.01" step="0.01" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-lbl" for="items">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            Ítems <span class="hint">(separados por coma)</span>
+                        </label>
+                        <input class="field-input" id="items" type="text" placeholder="Producto A, Producto B" />
+                    </div>
+                    <button class="btn-submit" id="btn-submit" type="submit">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        Procesar Pago
+                    </button>
+                </form>
+                <div id="orden-resultado" class="result-box oculto"></div>
+            </div>
+
+            <!-- Historial de órdenes -->
+            <div class="panel panel-historial" id="sec-historial">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="dot dot-amber"></span>
+                        <h2 class="panel-title">Historial de Órdenes</h2>
+                    </div>
+                    <button class="btn-icon" id="btn-refrescar" title="Refrescar">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    </button>
+                </div>
+                <div id="ordenes-container" class="ordenes-container">
+                    <div class="empty-state">
+                        <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" opacity=".25"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <p>No hay órdenes registradas aún.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /.row-split -->
+
+    </main>
+
+    <footer class="footer">
+        Ingeniería de Software II &mdash; Nicolas Rojas &middot; Camilo Niño
+    </footer>
+
+</div><!-- /.main-wrapper -->
+
+<script src="{{ url_for('static', filename='js/app.js') }}?v={{ v }}"></script>
+</body>
+</html>
