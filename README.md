@@ -66,20 +66,6 @@ pip install -r requirements.txt
 
 ### 3. Ejecución
 
-#### Demostración Completa (Recomendado)
-
-```bash
-python demo.py
-```
-
-Este script ejecuta los 6 pasos del taller de forma interactiva:
-1. Sistema acoplado (implementación ingenua)
-2. Análisis de impacto del cambio
-3. Definición del contrato interno
-4. Implementación del adaptador
-5. Validación con pruebas
-6. Segundo proveedor
-
 #### Ejecutar Pruebas
 
 ```bash
